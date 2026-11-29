@@ -181,6 +181,11 @@ jobs:
           cpp = source.read_text(encoding="utf-8")
           cpp = cpp.replace("__HASH_RELOAD__", get_hash("_reload_all_scripts"))
           cpp = cpp.replace("__HASH_TYPE__", get_hash("_handles_global_class_type"))
+          entry = next((m for m in cls.get("methods", []) if m["name"] == "_is_using_templates"), None)
+          if not entry or "hash" not in entry:
+              raise SystemExit("Godot 4.7 API hash missing: _is_using_templates")
+          cpp = cpp.replace("__HASH__is_using_templates__", str(entry["hash"]))
+
           if "__HASH_" in cpp:
               raise SystemExit("Unresolved virtual method hash placeholder")
           source.write_text(cpp, encoding="utf-8", newline="\n")
@@ -236,7 +241,31 @@ jobs:
                       raise SystemExit("godot namespace terminator not found")
                   cpp = cpp[:pos] + definition + cpp[pos:]
 
-          for name, *_ in methods:
+          name = "_is_using_templates"
+          declaration = "GDVIRTUAL0R(bool, _is_using_templates);"
+          if declaration not in h:
+              pos = h.rfind("};")
+              if pos < 0:
+                  raise SystemExit("ChineseLanguage class terminator not found")
+              h = h[:pos] + "    " + declaration + "\n" + h[pos:]
+          native_decl = "    bool _is_using_templates();"
+          if native_decl not in h:
+              pos = h.rfind("};")
+              h = h[:pos] + native_decl + "\n" + h[pos:]
+          bind = "BIND_VIRTUAL_METHOD(ChineseLanguage, _is_using_templates, __HASH__is_using_templates__);"
+          if bind not in cpp:
+              m = re.search(r"void\\s+ChineseLanguage::_bind_methods\\s*\\(\\s*\\)\\s*\\{", cpp)
+              if not m:
+                  raise SystemExit("ChineseLanguage::_bind_methods() not found")
+              pos = cpp.find("{", m.start()) + 1
+              cpp = cpp[:pos] + "\n    " + bind + cpp[pos:]
+          if "bool ChineseLanguage::_is_using_templates(" not in cpp:
+              pos = cpp.rfind("} // namespace godot")
+              if pos < 0:
+                  raise SystemExit("godot namespace terminator not found")
+              cpp = cpp[:pos] + "\nbool ChineseLanguage::_is_using_templates() { return false; }\n" + cpp[pos:]
+
+          for name, *_ in methods + [("_is_using_templates",)]:
               entry = next((m for m in cls.get("methods", []) if m["name"] == name), None)
               if not entry or "hash" not in entry:
                   raise SystemExit(f"Godot 4.7 API hash missing: {name}")
