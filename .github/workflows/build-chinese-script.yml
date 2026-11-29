@@ -254,7 +254,7 @@ jobs:
               h = h[:pos] + native_decl + "\n" + h[pos:]
           bind = "BIND_VIRTUAL_METHOD(ChineseLanguage, _is_using_templates, __HASH__is_using_templates__);"
           if bind not in cpp:
-              m = re.search(r"void\\s+ChineseLanguage::_bind_methods\\s*\\(\\s*\\)\\s*\\{", cpp)
+              m = re.search(r"void\s+ChineseLanguage::_bind_methods\s*\(\s*\)\s*\{", cpp)
               if not m:
                   raise SystemExit("ChineseLanguage::_bind_methods() not found")
               pos = cpp.find("{", m.start()) + 1
