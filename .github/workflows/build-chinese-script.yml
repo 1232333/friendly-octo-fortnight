@@ -363,6 +363,32 @@ jobs:
             if [[ -f "$f" ]]; then cat "$f"; else echo "MISSING"; fi
           done
 
+      - name: Preserve native Godot base class names in templates
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/language/chinese_language.cpp")
+          s = p.read_text(encoding="utf-8")
+          old = '''    String base_name = p_base_class_name;
+    if (base_name == "Node2D") {
+        base_name = "节点二D";
+    } else if (base_name == "Node") {
+        base_name = "节点";
+    } else if (base_name == "Resource") {
+        base_name = "资源";
+    }
+
+    String source = "类 " + p_class_name + "，继承 " + base_name + "：\\n";'''
+          new = '''    // Keep engine class identifiers unchanged: Godot resolves native base types by their exact names.
+    String source = "类 " + p_class_name + "，继承 " + p_base_class_name + "：\\n";'''
+          if old not in s:
+              raise SystemExit("Expected _make_template base-name translation block not found")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8", newline="\\n")
+          print("Fixed native base class name preservation in _make_template")
+          PY
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
