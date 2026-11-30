@@ -181,6 +181,9 @@ jobs:
           cpp = source.read_text(encoding="utf-8")
           cpp = cpp.replace("__HASH_RELOAD__", get_hash("_reload_all_scripts"))
           cpp = cpp.replace("__HASH_TYPE__", get_hash("_handles_global_class_type"))
+          cls = next((c for c in api.get("classes", []) if c.get("name") == "ScriptLanguageExtension"), None)
+          if cls is None:
+              raise SystemExit("ScriptLanguageExtension missing from extension_api.json")
           entry = next((m for m in cls.get("methods", []) if m["name"] == "_is_using_templates"), None)
           if not entry or "hash" not in entry:
               raise SystemExit("Godot 4.7 API hash missing: _is_using_templates")
@@ -337,6 +340,19 @@ jobs:
             echo "::error::Missing ChineseScript M1 source archive or project folder."
             exit 1
           fi
+
+      - name: Inspect ChineseLanguage implementation
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          echo '===== chinese_language.h ====='
+          cat src/language/chinese_language.h
+          echo '===== chinese_language.cpp ====='
+          cat src/language/chinese_language.cpp
+          echo '===== chinese_script.h ====='
+          cat src/script/chinese_script.h
+          echo '===== chinese_script.cpp ====='
+          cat src/script/chinese_script.cpp
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
