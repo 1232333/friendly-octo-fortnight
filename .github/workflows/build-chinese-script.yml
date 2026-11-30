@@ -140,7 +140,7 @@ jobs:
 
       - name: Fetch latest godot-cpp (master)
         working-directory: ${{ steps.project.outputs.dir }}
-        run: git clone --depth 1 --branch master https://github.com/godotengine/godot-cpp.git godot-cpp
+        run: git clone https://github.com/godotengine/godot-cpp.git godot-cpp && git -C godot-cpp checkout c83a65144f01ad65b4fbbca76f1a4108d2fca1f2
 
       - name: Adapt RefCounted script factory return
         working-directory: ${{ steps.project.outputs.dir }}
@@ -434,7 +434,7 @@ jobs:
 
       - name: Fetch latest godot-cpp (master)
         working-directory: ${{ steps.project.outputs.dir }}
-        run: git clone --depth 1 --branch master https://github.com/godotengine/godot-cpp.git godot-cpp
+        run: git clone https://github.com/godotengine/godot-cpp.git godot-cpp && git -C godot-cpp checkout c83a65144f01ad65b4fbbca76f1a4108d2fca1f2
 
       - name: Fix ScriptLanguageExtension typed array signatures
         working-directory: ${{ steps.project.outputs.dir }}
