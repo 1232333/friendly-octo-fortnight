@@ -385,7 +385,7 @@ jobs:
     String source = "类 " + p_class_name + "，继承 " + p_base_class_name + "：\\n";'''
           if old not in s:
               raise SystemExit("Expected _make_template base-name translation block not found")
-          p.write_text(s.replace(old, new, 1), encoding="utf-8", newline="\\n")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
           print("Fixed native base class name preservation in _make_template")
           PY
 
