@@ -354,6 +354,15 @@ jobs:
           echo '===== chinese_script.cpp ====='
           cat src/script/chinese_script.cpp
 
+      - name: Inspect M1 parser and runtime implementation
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          for f in src/frontend/m1_parser.h src/frontend/m1_parser.cpp src/runtime/script_instance.h src/runtime/script_instance.cpp; do
+            echo "===== $f ====="
+            if [[ -f "$f" ]]; then cat "$f"; else echo "MISSING"; fi
+          done
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
