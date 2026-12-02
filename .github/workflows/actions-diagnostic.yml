@@ -1,0 +1,22 @@
+name: Actions Startup Diagnostic
+
+on:
+  push:
+    paths:
+      - ".github/workflows/actions-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  startup-check:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Confirm runner startup
+        shell: bash
+        run: |
+          echo "GitHub Actions runner started successfully."
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Commit: $GITHUB_SHA"
+          echo "Event: $GITHUB_EVENT_NAME"
