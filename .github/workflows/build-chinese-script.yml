@@ -619,6 +619,38 @@ jobs:
           print("Registered _can_inherit_from_file, _supports_builtin_mode and _validate_path")
           PY
 
+      - name: Bind _is_using_templates as a GDVirtual override
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          header = Path("src/language/chinese_language.h")
+          source = Path("src/language/chinese_language.cpp")
+          h = header.read_text(encoding="utf-8")
+          cpp = source.read_text(encoding="utf-8")
+
+          # _is_using_templates is a GDVirtual callback, not a native BIND_VIRTUAL_METHOD.
+          # Keep its GDVIRTUAL declaration and register it in the concrete extension class.
+          h = re.sub(r"^\\s*bool _is_using_templates\\(\\);\\s*\\n", "", h, flags=re.M)
+          cpp = re.sub(r"^\\s*BIND_VIRTUAL_METHOD\\(ChineseLanguage, _is_using_templates, [^;]+;\\s*\\n", "", cpp, flags=re.M)
+          cpp = re.sub(r"\\nbool ChineseLanguage::_is_using_templates\\(\\)\\s*\\{[^}]*\\}\\s*", "\\n", cpp)
+
+          bind = "GDVIRTUAL_BIND(_is_using_templates);"
+          if bind not in cpp:
+              m = re.search(r"void\\s+ChineseLanguage::_bind_methods\\s*\\(\\s*\\)\\s*\\{", cpp)
+              if not m:
+                  raise SystemExit("ChineseLanguage::_bind_methods() not found")
+              pos = cpp.find("{", m.start()) + 1
+              cpp = cpp[:pos] + "\\n    " + bind + cpp[pos:]
+
+          header.write_text(h, encoding="utf-8", newline="\\n")
+          source.write_text(cpp, encoding="utf-8", newline="\\n")
+          print("Registered _is_using_templates with GDVIRTUAL_BIND")
+          PY
+
       - name: Compile Android ARM64
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
